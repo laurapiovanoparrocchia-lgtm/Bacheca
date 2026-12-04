@@ -1,0 +1,6 @@
+{"agg":"2026-12-04","voci":[
+{"t":"ESEMPIO – Concerto di Natale dei cori","tipo":"Evento","da":"2026-12-20","a":"","ora":"h. 21","luogo":"Chiesa parrocchiale di Gassino","par":["Tutte"],"desc":"Riga di prova: sostituiscila con un evento vero o cancellala.","cont":"","link":"","btn":"","entro":"","loc":"","ev":true,"fino":""},
+{"t":"ESEMPIO – Campo invernale ragazzi","tipo":"Iscrizione","da":"2027-01-02","a":"2027-01-05","ora":"","luogo":"Casa alpina","par":["Castiglione","Gassino"],"desc":"Per ragazzi delle medie. Riga di prova.","cont":"Referente: nome e telefono","link":"","btn":"","entro":"2026-12-15","loc":"","ev":false,"fino":""},
+{"t":"ESEMPIO – Orari delle confessioni in Avvento","tipo":"Avviso","da":"","a":"","ora":"","luogo":"","par":["Tutte"],"desc":"Avviso senza data, resta sul sito fino al giorno indicato in «Visibile fino a». Riga di prova.","cont":"","link":"","btn":"","entro":"","loc":"","ev":false,"fino":"2026-12-24"},
+{"t":"ESEMPIO – Incontro genitori catechismo","tipo":"Incontro","da":"2026-12-10","a":"","ora":"h. 20.45","luogo":"Oratorio","par":["Rivalba"],"desc":"","cont":"","link":"","btn":"","entro":"","loc":"","ev":false,"fino":""}
+]}

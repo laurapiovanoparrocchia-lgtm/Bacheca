@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Bacheca parrocchiale</title>
+<meta name="description" content="Eventi, avvisi e iscrizioni delle parrocchie di Gassino, Castiglione, Castagneto, San Raffaele e Rivalba.">
+<meta name="theme-color" content="#3f2259">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bacheca">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE everyday, la bacheca in fondo alla chiesa
+   IDEA la bacheca di sughero: foglietti appuntati con la puntina, poi l'agenda come il calendario appeso in sacrestia
+   PICTURE fascia nel colore liturgico con foglietti e puntine sparsi a destra
+   COLOUR bianco, inchiostro quasi nero, colore liturgico calcolato dalla data, oro per gli avvisi, rosso puntina per le scadenze
+   TYPE Roboto in tutti i pesi, come Canta con noi
+   LAYOUT fascia, in evidenza, avvisi, barra filtri fissa, agenda per mese con il giorno grande in margine; su telefono tutto in colonna */
+:root{color-scheme:light dark;--font:Roboto,Ebrima,"Segoe UI",system-ui,sans-serif;--acc-l:#4b2a6b;--acc-d:#c3a6e0;--acc:light-dark(var(--acc-l),var(--acc-d));--bg:light-dark(#ffffff,#16121b);--ink:light-dark(#1d1a22,#efeaf3);--mute:light-dark(#6b6475,#a79fb2);--band:#3f2259;--gold:light-dark(#f6ecd2,#3a3022);--gold-ink:light-dark(#5a4212,#f0d9a6);--line:light-dark(#e8e3ee,#2d2735);--chip:light-dark(#f2edf7,#251e2d);--bar:light-dark(rgba(255,255,255,.94),rgba(22,18,27,.94));--pin:light-dark(#b8352a,#f08a7e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);margin:0;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+header{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem);padding-bottom:1.8rem;position:relative;overflow:hidden}
+header>svg{position:absolute;inset:0;width:100%;height:100%}
+header .wrap{position:relative}
+h1{font:900 clamp(34px,6vw,52px)/1.05 var(--font);letter-spacing:-.02em;margin:0 0 .5rem;max-width:14em}
+h1 span{display:block;font-weight:400;font-size:.36em;letter-spacing:0;margin-top:.5em;color:#f1eaf6;line-height:1.35}
+#season{display:inline-block;font-weight:500;font-size:14px;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 12px;margin-bottom:12px}
+header p{margin:0;color:#e4d8ef;font-size:17px;max-width:34em}
+h2{font:700 22px/1.2 var(--font);margin:0 0 12px;color:var(--acc)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:28px}
+.fc{border:1.5px solid var(--acc);border-radius:12px;padding:18px;display:grid;gap:8px;align-content:start;position:relative;background:color-mix(in srgb,var(--acc) 6%,var(--bg))}
+.fc img{width:100%;max-height:260px;object-fit:cover;border-radius:8px}
+.fc .when{font:700 15px var(--font);color:var(--acc)}
+.fc .t{font:900 24px/1.15 var(--font);letter-spacing:-.01em}
+.avv{background:var(--gold);color:var(--gold-ink);border-radius:10px;padding:16px 18px;margin:28px 0 8px}
+.avv h2{color:var(--gold-ink)}
+.avv ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.avv li{display:grid;gap:2px}
+.avv b{font-weight:700}
+.avv .links{margin-top:6px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bar);backdrop-filter:blur(6px);padding-block:10px;border-bottom:1px solid var(--line);margin-top:24px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:3}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%;padding-block:2px}
+.row::-webkit-scrollbar{display:none}
+.f{font:500 14px var(--font);border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap;flex:none}
+.f[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.f.k[aria-pressed=true]{background:var(--chip);color:var(--acc);border-color:var(--acc)}
+.month{font:900 22px var(--font);color:var(--acc);margin:30px 0 4px;padding-left:76px;text-transform:capitalize}
+.ev{display:grid;grid-template-columns:60px minmax(0,1fr);gap:4px 16px;padding:16px 0;border-top:1px solid var(--line)}
+.day{text-align:center;line-height:1}
+.day b{display:block;font:900 34px/1 var(--font);font-variant-numeric:tabular-nums;color:var(--ink)}
+.day small{display:block;font:500 13px var(--font);color:var(--mute);margin-top:4px;text-transform:capitalize}
+.day.range b{font-size:24px}
+.body{display:grid;gap:4px}
+.ev .t{font:700 19px/1.3 var(--font)}
+.meta{color:var(--mute);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tag{font:500 13px var(--font);background:var(--chip);color:var(--acc);border-radius:4px;padding:2px 8px}
+.tag.tipo{background:var(--acc);color:var(--bg)}
+.desc{margin:4px 0 0;max-width:66ch}
+.cont{font-size:15px;margin:2px 0 0}
+.dead{font:700 14px var(--font);color:var(--pin);margin-top:4px}
+.dead.off{color:var(--mute);font-weight:500}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.links a,.links button{font:500 14px var(--font);background:var(--bg);color:var(--acc);border:1.5px solid var(--acc);border-radius:6px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 14%,transparent);transition:background .12s,color .12s}
+.links a.main{background:var(--acc);color:var(--bg)}
+.links a:hover,.links a:focus-visible,.links button:hover,.links button:focus-visible{background:var(--acc);color:var(--bg)}
+.links a.main:hover{background:color-mix(in srgb,var(--acc) 80%,var(--ink))}
+.links .q{border-color:var(--line);color:var(--ink);box-shadow:none}
+.empty{color:var(--mute);padding:28px 0}
+main{padding-bottom:56px}
+footer{color:var(--mute);font-size:14px;padding-block:24px 40px;border-top:1px solid var(--line)}
+.inst{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:12px 14px;max-width:640px}
+.inst p{margin:0;flex:1 1 220px;color:#fff;font-size:15px}
+.inst button{font:500 15px var(--font);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+#instBtn{background:#fff;color:var(--band);border:0}
+#instNo{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+.inst svg{display:inline;width:18px;height:18px;vertical-align:-3px;fill:none;stroke:#fff;stroke-width:2}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;z-index:5}
+@media(max-width:760px){header>svg{opacity:.3}}
+@media(max-width:600px){.month{padding-left:0}.ev{grid-template-columns:48px minmax(0,1fr);gap:4px 12px}.day b{font-size:28px}.day.range b{font-size:20px}.fc .t{font-size:21px}}
+</style>
+</head>
+<body>
+<header class="pad"><svg aria-hidden="true" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMid slice" id="board"></svg>
+<div class="wrap"><span id="season"></span><h1>Bacheca parrocchiale<span>Gassino, Castiglione, Castagneto, San Raffaele, Rivalba</span></h1><p>Eventi, avvisi e iscrizioni delle nostre comunità.</p>
+<div class="inst" id="inst" hidden><p id="instTxt">Installa la <b>Bacheca</b> sul telefono: la trovi tra le app, con la sua icona.</p><button type="button" id="instBtn">Installa l'app</button><button type="button" id="instNo">Non ora</button></div></div></header>
+
+<main>
+<div class="pad"><div class="wrap">
+<section id="featBox" aria-labelledby="hf" hidden><h2 id="hf" style="margin-top:28px;margin-bottom:-12px">In evidenza</h2><div class="feat" id="feat"></div></section>
+<section class="avv" id="avvBox" aria-labelledby="ha" hidden><h2 id="ha">Avvisi</h2><ul id="avvisi"></ul></section>
+</div></div>
+
+<div class="bar pad"><div class="wrap tools">
+<div class="row" id="pars" role="group" aria-label="Parrocchia"></div>
+<div class="row" id="tipi" role="group" aria-label="Tipo"></div>
+</div></div>
+
+<div class="pad"><div class="wrap" id="list"><p class="empty">Caricamento…</p></div></div>
+</main>
+<footer class="pad"><div class="wrap"><span id="upd"></span> Gli eventi passati spariscono da soli. Per averla come app: dal browser scegli «Aggiungi alla schermata Home».</div></footer>
+<div id="toast" hidden></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PARS = ['Gassino','Castiglione','Castagneto','San Raffaele','Rivalba'];
+const TIPI = ['Celebrazione','Evento','Incontro','Iscrizione'];
+const now = new Date(), TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const D = s => { if (!s) return null; const [y, m, d] = s.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+const fmt = (x, o) => x.toLocaleDateString('it-IT', o);
+const drive = v => { const m = String(v || '').match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/); return m ? (m[1] || m[2]) : ''; };
+const safe = u => /^https?:\/\//.test(u || '') ? u : '';
+let V = [], par = '', tipi = new Set();
+try { par = localStorage.getItem('par') || ''; } catch (e) {}
+
+function season(){
+  const Y = TODAY.getFullYear(), today = TODAY;
+  const d = (y, m, day) => new Date(y, m - 1, day);
+  const add = (x, n) => new Date(x.getFullYear(), x.getMonth(), x.getDate() + n);
+  const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, dd = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - dd - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451); return d(y, Math.floor((h + l - 7 * m + 114) / 31), ((h + l - 7 * m + 114) % 31) + 1); };
+  const advent = y => { const x = d(y, 12, 25); return add(x, -(x.getDay() || 7) - 21); };
+  const baptism = y => { const x = d(y, 1, 6); return add(x, 7 - x.getDay()); };
+  const same = (a, b) => a.getTime() === b.getTime();
+  const E = easter(Y), A = advent(Y);
+  let s;
+  if (today >= A && today < d(Y, 12, 25)) s = same(today, add(A, 14)) ? 'rosa' : 'avvento';
+  else if (today >= d(Y, 12, 25) || today <= baptism(Y)) s = 'natale';
+  else if (today >= add(E, -46) && today < E) s = same(today, add(E, -21)) ? 'rosa' : 'quaresima';
+  else if (same(today, add(E, 49))) s = 'pentecoste';
+  else if (today >= E && today < add(E, 49)) s = 'pasqua';
+  else s = 'ordinario';
+  const P = {
+    avvento:   ['Tempo di Avvento', '#3f2259', '#4b2a6b', '#c3a6e0'],
+    quaresima: ['Tempo di Quaresima', '#3f2259', '#4b2a6b', '#c3a6e0'],
+    rosa:      [today.getMonth() === 11 ? 'Domenica Gaudete' : 'Domenica Laetare', '#9c4a68', '#8e3d5b', '#f0a9c2'],
+    natale:    ['Tempo di Natale', '#7a5a12', '#7a5a12', '#e9cf8a'],
+    pasqua:    ['Tempo di Pasqua', '#7a5a12', '#7a5a12', '#e9cf8a'],
+    pentecoste:['Pentecoste', '#8a1c1c', '#9a2020', '#f19a8f'],
+    ordinario: ['Tempo Ordinario', '#1f5232', '#1f6138', '#8fd4a5']
+  }[s];
+  $('season').textContent = P[0];
+  const r = document.documentElement.style;
+  r.setProperty('--band', P[1]); r.setProperty('--acc-l', P[2]); r.setProperty('--acc-d', P[3]);
+  document.querySelector('meta[name=theme-color]').content = P[1];
+}
+
+function board(){
+  let s = '', r = 7;
+  const rnd = () => (r = r * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 9; i++) {
+    const x = 560 + i * 72 + rnd() * 30, y = 18 + rnd() * 110, w = 70 + rnd() * 40, h = 84 + rnd() * 40, a = (rnd() - .5) * 14;
+    s += `<g transform="rotate(${a.toFixed(1)} ${x + w / 2} ${y})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#fff" fill-opacity="${(.1 + rnd() * .1).toFixed(2)}"/>`;
+    for (let k = 0; k < 4; k++) s += `<rect x="${x + 10}" y="${y + 22 + k * 14}" width="${(w - 20) * (k === 3 ? .55 : 1)}" height="4" rx="2" fill="#fff" fill-opacity=".14"/>`;
+    s += `<circle cx="${x + w / 2}" cy="${y + 6}" r="6" fill="#e2574a" fill-opacity=".85"/><circle cx="${x + w / 2 - 2}" cy="${y + 4}" r="2" fill="#fff" fill-opacity=".5"/></g>`;
+  }
+  $('board').innerHTML = s;
+}
+
+const end = v => D(v.a) || D(v.da);
+const isAvv = v => v.tipo === 'Avviso' || !v.da;
+const alive = v => isAvv(v) ? (!v.fino || D(v.fino) >= TODAY) && (!v.da || end(v) >= TODAY) : end(v) >= TODAY;
+const okPar = v => !par || !v.par.length || v.par.includes('Tutte') || v.par.includes(par);
+const okTipo = v => !tipi.size || tipi.has(v.tipo);
+
+function when(v, long){
+  const a = D(v.da), b = D(v.a);
+  if (!a) return '';
+  const o = long ? {weekday: 'long', day: 'numeric', month: 'long'} : {weekday: 'short', day: 'numeric', month: 'short'};
+  let t = fmt(a, o);
+  if (b && b > a) t = (a.getMonth() === b.getMonth() ? 'dal ' + a.getDate() : 'dal ' + fmt(a, {day: 'numeric', month: 'long'})) + ' al ' + fmt(b, {day: 'numeric', month: 'long'});
+  return t + (v.ora ? ', ' + v.ora : '');
+}
+
+function deadline(v){
+  const e = D(v.entro); if (!e) return '';
+  return e < TODAY ? '<div class="dead off">Iscrizioni chiuse</div>' : `<div class="dead">Iscrizioni entro ${esc(fmt(e, {weekday: 'long', day: 'numeric', month: 'long'}))}</div>`;
+}
+
+function links(v, i){
+  const L = [], u = safe(v.link), loc = safe(v.loc);
+  if (u && !(D(v.entro) && D(v.entro) < TODAY)) L.push(`<a class="main" href="${esc(u)}" target="_blank" rel="noopener">${esc(v.btn || 'Apri il link')}</a>`);
+  if (loc) L.push(`<a href="${esc(loc)}" target="_blank" rel="noopener">Locandina</a>`);
+  if (v.da) L.push(`<button type="button" class="q" data-ics="${i}">Aggiungi al calendario</button>`);
+  L.push(`<button type="button" class="q" data-share="${i}">Condividi</button>`);
+  return `<div class="links">${L.join('')}</div>`;
+}
+
+function tags(v){
+  const p = v.par.includes('Tutte') || !v.par.length ? ['Tutte le parrocchie'] : v.par;
+  return `<div class="tags">${v.tipo && v.tipo !== 'Avviso' ? `<span class="tag tipo">${esc(v.tipo)}</span>` : ''}${p.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>`;
+}
+
+function render(){
+  const vis = V.map((v, i) => ({v, i})).filter(({v}) => alive(v) && okPar(v));
+  const ev = vis.filter(({v}) => v.ev && !isAvv(v));
+  $('featBox').hidden = !ev.length;
+  $('feat').innerHTML = ev.map(({v, i}) => {
+    const id = drive(v.loc);
+    return `<article class="fc">${id ? `<img src="https://drive.google.com/thumbnail?id=${esc(id)}&sz=w800" alt="Locandina: ${esc(v.t)}" loading="lazy" onerror="this.remove()">` : ''}<div class="when">${esc(when(v, true))}</div><div class="t">${esc(v.t)}</div>${v.luogo ? `<div class="meta">${esc(v.luogo)}</div>` : ''}${tags(v)}${v.desc ? `<p class="desc">${esc(v.desc)}</p>` : ''}${v.cont ? `<p class="cont">${esc(v.cont)}</p>` : ''}${deadline(v)}${links(v, i)}</article>`;
+  }).join('');
+  const av = vis.filter(({v}) => isAvv(v));
+  $('avvBox').hidden = !av.length;
+  $('avvisi').innerHTML = av.map(({v, i}) => `<li><b>${esc(v.t)}</b>${v.da ? `<span>${esc(when(v, true))}</span>` : ''}${v.desc ? `<span>${esc(v.desc)}</span>` : ''}${v.cont ? `<span>${esc(v.cont)}</span>` : ''}${safe(v.link) || safe(v.loc) ? links({...v, da: ''}, i).replace(/<button[^>]*data-share[^<]*<\/button>/, '') : ''}</li>`).join('');
+  const ag = vis.filter(({v}) => !isAvv(v) && okTipo(v)).sort((a, b) => D(a.v.da) - D(b.v.da) || (a.v.ora || '').localeCompare(b.v.ora || ''));
+  let last = '', html = '';
+  for (const {v, i} of ag) {
+    const a = D(v.da), b = D(v.a), started = a < TODAY, show = started ? TODAY : a;
+    const m = fmt(show, {month: 'long', year: 'numeric'});
+    if (m !== last) { html += `<div class="month">${esc(m)}</div>`; last = m; }
+    const rng = b && b > a;
+    const day = rng ? `<div class="day range"><b>${a.getDate()}–${b.getDate()}</b><small>${esc(fmt(a, {month: 'short'}))}${a.getMonth() !== b.getMonth() ? '–' + esc(fmt(b, {month: 'short'})) : ''}</small></div>` : `<div class="day"><b>${a.getDate()}</b><small>${esc(fmt(a, {weekday: 'short'}))}</small></div>`;
+    html += `<article class="ev">${day}<div class="body"><div class="t">${esc(v.t)}</div><div class="meta">${esc([rng ? when(v) : v.ora, v.luogo].filter(Boolean).join(', '))}${started ? ' (in corso)' : ''}</div>${tags(v)}${v.desc ? `<p class="desc">${esc(v.desc)}</p>` : ''}${v.cont ? `<p class="cont">${esc(v.cont)}</p>` : ''}${deadline(v)}${links(v, i)}</div></article>`;
+  }
+  $('list').innerHTML = html || `<p class="empty">${V.length ? 'Nessun evento in programma' + (par ? ' per ' + esc(par) : '') + (tipi.size ? ' di questo tipo' : '') + '. Prova a togliere un filtro.' : 'Nessun evento in programma.'}</p>`;
+}
+
+function chips(){
+  $('pars').innerHTML = ['', ...PARS].map(p => `<button class="f" data-p="${esc(p)}" aria-pressed="${p === par}">${p || 'Tutte le parrocchie'}</button>`).join('');
+  $('tipi').innerHTML = TIPI.map(t => `<button class="f k" data-t="${esc(t)}" aria-pressed="${tipi.has(t)}">${t === 'Iscrizione' ? 'Iscrizioni' : t === 'Celebrazione' ? 'Celebrazioni' : t === 'Incontro' ? 'Incontri' : 'Eventi'}</button>`).join('');
+}
+
+function toast(t){ const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { el.hidden = true; }, 2600); }
+
+function ics(v){
+  const a = D(v.da), b = new Date((D(v.a) || a).getTime()); b.setDate(b.getDate() + 1);
+  const f = x => '' + x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0');
+  const e = s => String(s || '').replace(/[\\,;]/g, c => '\\' + c).replace(/\n/g, '\\n');
+  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bacheca parrocchiale//IT', 'BEGIN:VEVENT', 'UID:' + f(a) + '-' + Math.abs([...v.t].reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7)) + '@bacheca', 'DTSTAMP:' + f(TODAY) + 'T000000Z', 'DTSTART;VALUE=DATE:' + f(a), 'DTEND;VALUE=DATE:' + f(b), 'SUMMARY:' + e(v.t + (v.ora ? ' (' + v.ora + ')' : '')), 'LOCATION:' + e(v.luogo), 'DESCRIPTION:' + e([v.desc, v.cont, safe(v.link)].filter(Boolean).join('\n')), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const u = URL.createObjectURL(new Blob([txt], {type: 'text/calendar'}));
+  const l = document.createElement('a'); l.href = u; l.download = v.t.replace(/[^\w\sàèéìòù-]/gi, '').trim().slice(0, 60) + '.ics'; document.body.append(l); l.click(); l.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+
+async function share(v){
+  const text = [v.t, when(v, true), v.luogo, safe(v.link)].filter(Boolean).join('\n');
+  const url = location.href.split('#')[0];
+  if (navigator.share) { try { await navigator.share({title: v.t, text, url}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + url); a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.p !== undefined) { par = b.dataset.p; try { localStorage.setItem('par', par); } catch (x) {} chips(); render(); }
+  else if (b.dataset.t) { tipi.has(b.dataset.t) ? tipi.delete(b.dataset.t) : tipi.add(b.dataset.t); chips(); render(); }
+  else if (b.dataset.ics) { try { ics(V[+b.dataset.ics]); } catch (x) { toast('Non riesco a creare l\'evento per il calendario.'); } }
+  else if (b.dataset.share) share(V[+b.dataset.share]);
+});
+
+function load(d){
+  V = (d.voci || []).map(v => ({...v, par: Array.isArray(v.par) ? v.par : []}));
+  if (d.agg) $('upd').textContent = 'Aggiornata il ' + fmt(D(d.agg), {day: 'numeric', month: 'long', year: 'numeric'}) + '.';
+  render();
+}
+
+season(); board(); chips();
+try { const c = JSON.parse(localStorage.getItem('bacheca') || 'null'); if (c) load(c); } catch (e) {}
+fetch('bacheca.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+  load(d); try { localStorage.setItem('bacheca', JSON.stringify(d)); } catch (e) {}
+}).catch(() => { if (!V.length) $('list').innerHTML = '<p class="empty">Non riesco a caricare la bacheca. Controlla la connessione e riapri.</p>'; else $('upd').textContent = 'Senza connessione: bacheca dell\'ultima apertura.'; });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+{
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let dismissed = false; try { dismissed = (Date.now() - (+localStorage.getItem('instNo') || 0)) < 14 * 864e5; } catch (e) {}
+  let ev = null;
+  const box = $('inst'), hide = () => { box.hidden = true; };
+  $('instNo').addEventListener('click', () => { hide(); try { localStorage.setItem('instNo', Date.now()); } catch (e) {} });
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; if (!standalone && !dismissed) box.hidden = false; });
+  $('instBtn').addEventListener('click', async () => { if (ev) { ev.prompt(); const r = await ev.userChoice.catch(() => null); ev = null; if (r && r.outcome === 'accepted') hide(); } });
+  window.addEventListener('appinstalled', hide);
+  if (ios && !standalone && !dismissed) {
+    $('instTxt').innerHTML = 'Per averla come app: tocca <b>Condividi</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg> in Safari e poi <b>Aggiungi alla schermata Home</b>.';
+    $('instBtn').hidden = true; $('instNo').textContent = 'Ho capito'; box.hidden = false;
+  }
+}
+}
+</script>
+</body>
+</html>
