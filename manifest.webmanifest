@@ -1,7 +1,7 @@
 {
  "name": "Bacheca parrocchiale",
  "short_name": "Bacheca",
- "description": "Eventi, avvisi, iscrizioni e orari delle Messe delle parrocchie di Gassino, Castiglione, Castagneto, San Raffaele e Rivalba",
+ "description": "Eventi, orari delle Messe, uffici e gruppi delle parrocchie di Gassino, Castiglione, Castagneto, San Raffaele e Rivalba",
  "lang": "it",
  "start_url": "./",
  "scope": "./",

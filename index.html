@@ -126,14 +126,27 @@ footer{color:var(--mute);font-size:14px;padding-block:24px 40px;border-top:1px s
 .cc .tel{font:700 20px var(--font);text-decoration:none}
 .avv.chg{margin-top:28px}
 .avv.chg p{margin:0}
+.chead{margin:28px 0 6px;max-width:44em}
+.chead h2{margin:0 0 6px}
+.chead p{margin:0;color:var(--mute)}
+.grp{border-top:2px solid var(--acc);padding:22px 0 30px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:900px){.grp{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 48px}.grp .side{position:sticky;top:90px;align-self:start}}
+.grp h3{font:900 clamp(28px,4vw,40px)/1.05 var(--font);letter-spacing:-.02em;margin:0 0 8px;color:var(--ink)}
+.grp .when{color:var(--mute);font-size:15px}
+.grp blockquote{margin:16px 0 0;padding:0 0 0 16px;border-left:4px solid var(--acc);font:500 21px/1.35 var(--font);color:var(--acc)}
+.grp blockquote cite{display:block;font:400 15px var(--font);color:var(--mute);font-style:normal;margin-top:6px}
+.grp .txt p{margin:0 0 14px;max-width:66ch;font-size:17px;line-height:1.6}
+.grp .ct{background:var(--chip);border-radius:10px;padding:14px 16px;max-width:66ch}
+.grp .ct a{color:var(--acc);font-weight:700;overflow-wrap:anywhere}
 @media(max-width:760px){header>svg{opacity:.3}}
+@media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);padding-block:2px}.tabs::-webkit-scrollbar{display:none}.tabs a{flex:none;font-size:15px;padding:8px 14px}}
 @media(max-width:600px){.month{padding-left:0}.ev{grid-template-columns:48px minmax(0,1fr);gap:4px 12px}.day b{font-size:28px}.day.range b{font-size:20px}.fc .t{font-size:21px}}
 </style>
 </head>
 <body>
 <header class="pad"><svg aria-hidden="true" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMid slice" id="board"></svg>
-<div class="wrap"><span id="season"></span><h1>Bacheca parrocchiale<span>Gassino, Castiglione, Castagneto, San Raffaele, Rivalba</span></h1><p>Eventi, avvisi e iscrizioni delle nostre comunità.</p>
-<nav class="tabs" aria-label="Sezioni"><a href="#" id="tEv">Eventi e avvisi</a><a href="#messe" id="tMe">Orari delle Messe</a><a href="#uffici" id="tUf">Uffici e ricevimento</a></nav>
+<div class="wrap"><span id="season"></span><h1>Bacheca parrocchiale<span>Gassino, Castiglione, Castagneto, San Raffaele, Rivalba</span></h1><p>Eventi, orari e notizie delle nostre comunità.</p>
+<nav class="tabs" aria-label="Sezioni"><a href="#" id="tEv">Eventi e avvisi</a><a href="#messe" id="tMe">Orari delle Messe</a><a href="#uffici" id="tUf">Uffici e ricevimento</a><a href="#comunita" id="tCo">Le nostre comunità</a></nav>
 <div class="inst" id="inst" hidden><p id="instTxt">Installa la <b>Bacheca</b> sul telefono: la trovi tra le app, con la sua icona.</p><button type="button" id="instBtn">Installa l'app</button><button type="button" id="instNo">Non ora</button></div></div></header>
 
 <main>
@@ -142,16 +155,17 @@ footer{color:var(--mute);font-size:14px;padding-block:24px 40px;border-top:1px s
 <section class="avv" id="avvBox" aria-labelledby="ha" hidden><h2 id="ha">Avvisi</h2><ul id="avvisi"></ul></section>
 </div></div>
 
-<div class="bar pad"><div class="wrap tools">
+<div class="bar pad" id="bar"><div class="wrap tools">
 <div class="row" id="pars" role="group" aria-label="Parrocchia"></div>
 <div class="row" id="tipi" role="group" aria-label="Tipo"></div>
 </div></div>
 
 <div class="pad" id="vEv"><div class="wrap" id="list"><p class="empty">Caricamento…</p></div></div>
 <div class="pad" id="vMe" hidden><div class="wrap"><div class="mhead"><h2>Orari delle Messe</h2><p id="mrange"></p></div><div id="mlist"><p class="empty">Caricamento…</p></div></div></div>
+<div class="pad" id="vCo" hidden><div class="wrap"><div class="chead"><h2>Conosciamo le nostre comunità</h2><p>Ogni settimana un gruppo delle nostre parrocchie si presenta: chi sono, cosa fanno, come unirsi a loro.</p></div><div id="clist"><p class="empty">Caricamento…</p></div></div></div>
 <div class="pad" id="vUf" hidden><div class="wrap" id="ulist"><p class="empty">Caricamento…</p></div></div>
 </main>
-<footer class="pad"><div class="wrap"><span id="upd"></span><span id="fEv"> Gli eventi passati spariscono da soli.</span><span id="fUf" hidden> Gli orari possono cambiare: in caso di dubbio telefona alla parrocchia.</span><span id="fMe" hidden> Gli orari possono cambiare: in caso di dubbio fa fede l'avviso in chiesa.</span> Per averla come app: dal browser scegli «Aggiungi alla schermata Home».</div></footer>
+<footer class="pad"><div class="wrap"><span id="upd"></span><span id="fEv"> Gli eventi passati spariscono da soli.</span><span id="fCo" hidden></span><span id="fUf" hidden> Gli orari possono cambiare: in caso di dubbio telefona alla parrocchia.</span><span id="fMe" hidden> Gli orari possono cambiare: in caso di dubbio fa fede l'avviso in chiesa.</span> Per averla come app: dal browser scegli «Aggiungi alla schermata Home».</div></footer>
 <div id="toast" hidden></div>
 <script>
 {
@@ -307,13 +321,20 @@ function renderUffici(){
   $('ulist').innerHTML = h;
 }
 
+let C = null;
+function renderCom(){
+  if (!C) return;
+  const g = (C.gruppi || []).slice().sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+  $('clist').innerHTML = g.length ? g.map(x => `<article class="grp" id="g-${esc((x.nome || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'))}"><div class="side"><h3>${esc(x.nome)}</h3><div class="when">${x.data ? esc(fmt(D(x.data), {day: 'numeric', month: 'long', year: 'numeric'})) : ''}${x.bacheca ? ', ' + esc(x.bacheca) : ''}</div>${x.citazione ? `<blockquote>«${esc(x.citazione)}»${x.rif ? `<cite>${esc(x.rif)}</cite>` : ''}</blockquote>` : ''}</div><div class="txt">${(x.testo || []).map(t => `<p>${esc(t)}</p>`).join('')}${x.email || x.contatto ? `<div class="ct">${esc(x.contatto || 'Per informazioni:')} ${x.email ? `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : ''}</div>` : ''}</div></article>`).join('') : '<p class="empty">Nessuna presentazione per ora.</p>';
+}
+
 function view(){
-  const v = location.hash === '#messe' ? 'Me' : location.hash === '#uffici' ? 'Uf' : 'Ev';
-  $('vEvTop').hidden = $('vEv').hidden = v !== 'Ev'; $('vMe').hidden = v !== 'Me'; $('vUf').hidden = v !== 'Uf';
+  const v = {'#messe': 'Me', '#uffici': 'Uf', '#comunita': 'Co'}[location.hash] || 'Ev';
+  $('vEvTop').hidden = $('vEv').hidden = v !== 'Ev'; $('vMe').hidden = v !== 'Me'; $('vUf').hidden = v !== 'Uf'; $('vCo').hidden = v !== 'Co'; $('bar').hidden = v === 'Co';
   $('tipi').hidden = v !== 'Ev';
-  for (const k of ['Ev', 'Me', 'Uf']) { $('f' + k).hidden = k !== v; $('t' + k).removeAttribute('aria-current'); }
+  for (const k of ['Ev', 'Me', 'Uf', 'Co']) { $('f' + k).hidden = k !== v; $('t' + k).removeAttribute('aria-current'); }
   $('t' + v).setAttribute('aria-current', 'page');
-  document.title = {Ev: 'Bacheca parrocchiale', Me: 'Orari delle Messe – Bacheca parrocchiale', Uf: 'Uffici e ricevimento – Bacheca parrocchiale'}[v];
+  document.title = {Ev: 'Bacheca parrocchiale', Me: 'Orari delle Messe – Bacheca parrocchiale', Uf: 'Uffici e ricevimento – Bacheca parrocchiale', Co: 'Le nostre comunità – Bacheca parrocchiale'}[v];
 }
 window.addEventListener('hashchange', () => { view(); scrollTo({top: 0}); });
 
@@ -359,6 +380,8 @@ season(); board(); chips(); view();
 try { const c = JSON.parse(localStorage.getItem('messe') || 'null'); if (c) { M = c; renderMesse(); } } catch (e) {}
 try { const c = JSON.parse(localStorage.getItem('uffici') || 'null'); if (c) { U = c; renderUffici(); } } catch (e) {}
 fetch('uffici.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { U = d; renderUffici(); try { localStorage.setItem('uffici', JSON.stringify(d)); } catch (e) {} }).catch(() => { if (!U) $('ulist').innerHTML = '<p class="empty">Non riesco a caricare gli orari. Controlla la connessione e riapri.</p>'; });
+try { const c = JSON.parse(localStorage.getItem('comunita') || 'null'); if (c) { C = c; renderCom(); } } catch (e) {}
+fetch('comunita.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { C = d; renderCom(); try { localStorage.setItem('comunita', JSON.stringify(d)); } catch (e) {} }).catch(() => { if (!C) $('clist').innerHTML = '<p class="empty">Non riesco a caricare le presentazioni. Controlla la connessione e riapri.</p>'; });
 fetch('messe.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { M = d; renderMesse(); try { localStorage.setItem('messe', JSON.stringify(d)); } catch (e) {} }).catch(() => { if (!M) $('mlist').innerHTML = '<p class="empty">Non riesco a caricare gli orari. Controlla la connessione e riapri.</p>'; });
 try { const c = JSON.parse(localStorage.getItem('bacheca') || 'null'); if (c) load(c); } catch (e) {}
 fetch('bacheca.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
