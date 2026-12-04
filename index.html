@@ -110,6 +110,22 @@ footer{color:var(--mute);font-size:14px;padding-block:24px 40px;border-top:1px s
 .vh{font:700 14px var(--font);color:var(--acc);margin-top:6px}
 .none2{color:var(--mute);font-size:15px;margin-top:6px}
 @media(min-width:860px){.mday{grid-template-columns:60px minmax(0,340px) minmax(0,1fr);gap:0 32px}.mday .times{grid-column:3;margin-top:2px}}
+.ugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:14px}
+.uc{border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px;align-content:start}
+.uc h3{font:900 21px/1.2 var(--font);margin:0;color:var(--acc)}
+.uc h4{font:700 14px var(--font);color:var(--mute);margin:0 0 4px}
+.uc ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.uc li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px}
+.uc li b{font-weight:500}
+.uc .h{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.uc .no{color:var(--mute);font-size:15px}
+.cont2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:28px 0 8px}
+.cc{background:var(--chip);border-radius:12px;padding:16px 18px;display:grid;gap:6px;align-content:start}
+.cc h3{font:700 17px var(--font);margin:0}
+.cc a{color:var(--acc);overflow-wrap:anywhere;font-weight:500}
+.cc .tel{font:700 20px var(--font);text-decoration:none}
+.avv.chg{margin-top:28px}
+.avv.chg p{margin:0}
 @media(max-width:760px){header>svg{opacity:.3}}
 @media(max-width:600px){.month{padding-left:0}.ev{grid-template-columns:48px minmax(0,1fr);gap:4px 12px}.day b{font-size:28px}.day.range b{font-size:20px}.fc .t{font-size:21px}}
 </style>
@@ -117,7 +133,7 @@ footer{color:var(--mute);font-size:14px;padding-block:24px 40px;border-top:1px s
 <body>
 <header class="pad"><svg aria-hidden="true" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMid slice" id="board"></svg>
 <div class="wrap"><span id="season"></span><h1>Bacheca parrocchiale<span>Gassino, Castiglione, Castagneto, San Raffaele, Rivalba</span></h1><p>Eventi, avvisi e iscrizioni delle nostre comunità.</p>
-<nav class="tabs" aria-label="Sezioni"><a href="#" id="tEv">Eventi e avvisi</a><a href="#messe" id="tMe">Orari delle Messe</a></nav>
+<nav class="tabs" aria-label="Sezioni"><a href="#" id="tEv">Eventi e avvisi</a><a href="#messe" id="tMe">Orari delle Messe</a><a href="#uffici" id="tUf">Uffici e ricevimento</a></nav>
 <div class="inst" id="inst" hidden><p id="instTxt">Installa la <b>Bacheca</b> sul telefono: la trovi tra le app, con la sua icona.</p><button type="button" id="instBtn">Installa l'app</button><button type="button" id="instNo">Non ora</button></div></div></header>
 
 <main>
@@ -133,8 +149,9 @@ footer{color:var(--mute);font-size:14px;padding-block:24px 40px;border-top:1px s
 
 <div class="pad" id="vEv"><div class="wrap" id="list"><p class="empty">Caricamento…</p></div></div>
 <div class="pad" id="vMe" hidden><div class="wrap"><div class="mhead"><h2>Orari delle Messe</h2><p id="mrange"></p></div><div id="mlist"><p class="empty">Caricamento…</p></div></div></div>
+<div class="pad" id="vUf" hidden><div class="wrap" id="ulist"><p class="empty">Caricamento…</p></div></div>
 </main>
-<footer class="pad"><div class="wrap"><span id="upd"></span><span id="fEv"> Gli eventi passati spariscono da soli.</span><span id="fMe" hidden> Gli orari possono cambiare: in caso di dubbio fa fede l'avviso in chiesa.</span> Per averla come app: dal browser scegli «Aggiungi alla schermata Home».</div></footer>
+<footer class="pad"><div class="wrap"><span id="upd"></span><span id="fEv"> Gli eventi passati spariscono da soli.</span><span id="fUf" hidden> Gli orari possono cambiare: in caso di dubbio telefona alla parrocchia.</span><span id="fMe" hidden> Gli orari possono cambiare: in caso di dubbio fa fede l'avviso in chiesa.</span> Per averla come app: dal browser scegli «Aggiungi alla schermata Home».</div></footer>
 <div id="toast" hidden></div>
 <script>
 {
@@ -270,13 +287,33 @@ function renderMesse(){
   }).join('');
 }
 
+let U = null;
+const GG = {Lun: 'Lunedì', Mar: 'Martedì', Mer: 'Mercoledì', Gio: 'Giovedì', Ven: 'Venerdì', Sab: 'Sabato', Dom: 'Domenica'};
+function renderUffici(){
+  if (!U) return;
+  const ps = (U.periodi || []).slice().sort((a, b) => (a.dal || '').localeCompare(b.dal || ''));
+  const cur = ps.filter(x => !x.dal || D(x.dal) <= TODAY).pop() || ps[0];
+  const next = ps.find(x => x.dal && D(x.dal) > TODAY);
+  const longd = x => fmt(D(x), {weekday: 'long', day: 'numeric', month: 'long'});
+  let h = '';
+  if (next) h += `<section class="avv chg"><h2>Cambio di orario da ${esc(longd(next.dal))}</h2><p>${esc(next.nota || 'Cambiano alcuni orari: li trovi qui da quel giorno.')}</p></section>`;
+  else if (cur && cur.dal && cur.nota) h += `<section class="avv chg"><h2>Dal ${esc(fmt(D(cur.dal), {day: 'numeric', month: 'long'}))}</h2><p>${esc(cur.nota)}</p></section>`;
+  h += `<div class="mhead"><h2>Orari degli uffici e ricevimento di don Giovanni</h2></div>`;
+  const rows = l => l && l.length ? `<ul>${l.map(([g, o]) => `<li><b>${esc(GG[g] || g)}</b><span class="h">${esc(o)}</span></li>`).join('')}</ul>` : '<div class="no">Nessun orario</div>';
+  h += `<div class="ugrid">${PARS.filter(p => !par || p === par).map(p => `<article class="uc"><h3>${esc(p)}</h3><div><h4>Ufficio parrocchiale</h4>${rows(cur.ufficio[p])}</div><div><h4>Don Giovanni riceve</h4>${rows(cur.parroco[p])}</div></article>`).join('')}</div>`;
+  const cs = (U.contatti || []).filter(c => !par || c.par.includes(par));
+  const telh = t => 'tel:+39' + t.replace(/\D/g, '');
+  h += `<div class="cont2">${cs.map(c => `<div class="cc"><h3>${esc(c.par.join(', '))}</h3><a class="tel" href="${telh(c.tel)}">${esc(c.tel)}</a>${c.email.map(e => `<a href="mailto:${esc(e)}">${esc(e)}</a>`).join('')}</div>`).join('')}${U.whatsapp ? `<div class="cc"><h3>WhatsApp, solo messaggi</h3><a class="tel" href="https://wa.me/39${U.whatsapp.replace(/\D/g, '')}" target="_blank" rel="noopener">${esc(U.whatsapp)}</a></div>` : ''}</div>`;
+  $('ulist').innerHTML = h;
+}
+
 function view(){
-  const me = location.hash === '#messe';
-  $('vEvTop').hidden = $('vEv').hidden = me; $('vMe').hidden = !me;
-  $('tipi').hidden = me; $('fEv').hidden = me; $('fMe').hidden = !me;
-  $('tEv').removeAttribute('aria-current'); $('tMe').removeAttribute('aria-current');
-  (me ? $('tMe') : $('tEv')).setAttribute('aria-current', 'page');
-  document.title = me ? 'Orari delle Messe – Bacheca parrocchiale' : 'Bacheca parrocchiale';
+  const v = location.hash === '#messe' ? 'Me' : location.hash === '#uffici' ? 'Uf' : 'Ev';
+  $('vEvTop').hidden = $('vEv').hidden = v !== 'Ev'; $('vMe').hidden = v !== 'Me'; $('vUf').hidden = v !== 'Uf';
+  $('tipi').hidden = v !== 'Ev';
+  for (const k of ['Ev', 'Me', 'Uf']) { $('f' + k).hidden = k !== v; $('t' + k).removeAttribute('aria-current'); }
+  $('t' + v).setAttribute('aria-current', 'page');
+  document.title = {Ev: 'Bacheca parrocchiale', Me: 'Orari delle Messe – Bacheca parrocchiale', Uf: 'Uffici e ricevimento – Bacheca parrocchiale'}[v];
 }
 window.addEventListener('hashchange', () => { view(); scrollTo({top: 0}); });
 
@@ -306,8 +343,8 @@ async function share(v){
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.p !== undefined) { par = b.dataset.p; try { localStorage.setItem('par', par); } catch (x) {} chips(); render(); renderMesse(); }
-  else if (b.dataset.t) { tipi.has(b.dataset.t) ? tipi.delete(b.dataset.t) : tipi.add(b.dataset.t); chips(); render(); renderMesse(); }
+  if (b.dataset.p !== undefined) { par = b.dataset.p; try { localStorage.setItem('par', par); } catch (x) {} chips(); render(); renderMesse(); renderUffici(); }
+  else if (b.dataset.t) { tipi.has(b.dataset.t) ? tipi.delete(b.dataset.t) : tipi.add(b.dataset.t); chips(); render(); renderMesse(); renderUffici(); }
   else if (b.dataset.ics) { try { ics(V[+b.dataset.ics]); } catch (x) { toast('Non riesco a creare l\'evento per il calendario.'); } }
   else if (b.dataset.share) share(V[+b.dataset.share]);
 });
@@ -320,6 +357,8 @@ function load(d){
 
 season(); board(); chips(); view();
 try { const c = JSON.parse(localStorage.getItem('messe') || 'null'); if (c) { M = c; renderMesse(); } } catch (e) {}
+try { const c = JSON.parse(localStorage.getItem('uffici') || 'null'); if (c) { U = c; renderUffici(); } } catch (e) {}
+fetch('uffici.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { U = d; renderUffici(); try { localStorage.setItem('uffici', JSON.stringify(d)); } catch (e) {} }).catch(() => { if (!U) $('ulist').innerHTML = '<p class="empty">Non riesco a caricare gli orari. Controlla la connessione e riapri.</p>'; });
 fetch('messe.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { M = d; renderMesse(); try { localStorage.setItem('messe', JSON.stringify(d)); } catch (e) {} }).catch(() => { if (!M) $('mlist').innerHTML = '<p class="empty">Non riesco a caricare gli orari. Controlla la connessione e riapri.</p>'; });
 try { const c = JSON.parse(localStorage.getItem('bacheca') || 'null'); if (c) load(c); } catch (e) {}
 fetch('bacheca.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {

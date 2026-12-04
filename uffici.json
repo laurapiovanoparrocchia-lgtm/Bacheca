@@ -1,0 +1,14 @@
+{"agg":"2026-12-04",
+"contatti":[
+ {"par":["Gassino","Rivalba"],"tel":"011 9600106","email":["info@parrocchiagassino.it","parr.gassino@diocesi.to.it","parr.rivalba@diocesi.to.it"]},
+ {"par":["Castagneto","Castiglione","San Raffaele"],"tel":"011 9607178","email":["castagneto@diocesi.to.it","parr.castiglione@diocesi.to.it","parr.sanraffaele@diocesi.to.it"]}
+],
+"whatsapp":"338 1057010",
+"periodi":[
+ {"dal":"","nota":"",
+  "ufficio":{"Castagneto":[],"Castiglione":[["Mar","16.30–18.00"],["Ven","9.30–11.00"]],"Gassino":[["Mar","15.30–17.30"],["Gio","9.00–11.00"],["Sab","9.30–11.00"]],"Rivalba":[],"San Raffaele":[["Gio","9.30–11.00"]]},
+  "parroco":{"Castagneto":[["Mer","9.45–11.00"]],"Castiglione":[["Ven","10.00–11.00"]],"Gassino":[["Mar","15.30–17.00"],["Sab","10.00–11.00"]],"Rivalba":[["Ven","15.30–16.30"]],"San Raffaele":[["Gio","9.45–10.30"]]}},
+ {"dal":"2026-12-09","nota":"Sono sospesi gli orari di ricevimento del parroco nei giorni feriali: resta solo il sabato a Gassino dalle 10.00 alle 11.00.",
+  "ufficio":{"Castagneto":[],"Castiglione":[["Mar","16.30–18.00"],["Ven","9.30–11.00"]],"Gassino":[["Mar","15.30–17.30"],["Gio","9.00–11.00"],["Sab","9.30–11.00"]],"Rivalba":[],"San Raffaele":[["Gio","9.30–11.00"]]},
+  "parroco":{"Castagneto":[],"Castiglione":[],"Gassino":[["Sab","10.00–11.00"]],"Rivalba":[],"San Raffaele":[]}}
+]}
