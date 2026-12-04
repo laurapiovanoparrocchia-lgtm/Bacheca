@@ -68,7 +68,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .tag{font:500 13px var(--font);background:var(--chip);color:var(--acc);border-radius:4px;padding:2px 8px}
 .tag.tipo{background:var(--acc);color:var(--bg)}
-.desc{margin:4px 0 0;max-width:66ch}
+.desc{margin:4px 0 0;max-width:66ch;white-space:pre-line}
+.tag.gr{background:transparent;border:1px solid var(--line);color:var(--mute)}
 .cont{font-size:15px;margin:2px 0 0}
 .dead{font:700 14px var(--font);color:var(--pin);margin-top:4px}
 .dead.off{color:var(--mute);font-weight:500}
@@ -200,7 +201,7 @@ function links(v, i){
 
 function tags(v){
   const p = v.par.includes('Tutte') || !v.par.length ? ['Tutte le parrocchie'] : v.par;
-  return `<div class="tags">${v.tipo && v.tipo !== 'Avviso' ? `<span class="tag tipo">${esc(v.tipo)}</span>` : ''}${p.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>`;
+  return `<div class="tags">${v.tipo && v.tipo !== 'Avviso' ? `<span class="tag tipo">${esc(v.tipo)}</span>` : ''}${p.map(x => `<span class="tag">${esc(x)}</span>`).join('')}${(v.gr || []).map(x => `<span class="tag gr">${esc(x)}</span>`).join('')}</div>`;
 }
 
 function render(){
@@ -221,7 +222,7 @@ function render(){
     const m = fmt(show, {month: 'long', year: 'numeric'});
     if (m !== last) { html += `<div class="month">${esc(m)}</div>`; last = m; }
     const rng = b && b > a;
-    const day = rng ? `<div class="day range"><b>${a.getDate()}–${b.getDate()}</b><small>${esc(fmt(a, {month: 'short'}))}${a.getMonth() !== b.getMonth() ? '–' + esc(fmt(b, {month: 'short'})) : ''}</small></div>` : `<div class="day"><b>${a.getDate()}</b><small>${esc(fmt(a, {weekday: 'short'}))}</small></div>`;
+    const day = rng && started ? `<div class="day"><small style="margin:0 0 4px">fino al</small><b>${b.getDate()}</b><small>${esc(fmt(b, {month: 'short'}))}</small></div>` : rng ? `<div class="day range"><b>${a.getDate()}–${b.getDate()}</b><small>${esc(fmt(a, {month: 'short'}))}${a.getMonth() !== b.getMonth() ? '–' + esc(fmt(b, {month: 'short'})) : ''}</small></div>` : `<div class="day"><b>${a.getDate()}</b><small>${esc(fmt(a, {weekday: 'short'}))}</small></div>`;
     html += `<article class="ev">${day}<div class="body"><div class="t">${esc(v.t)}</div><div class="meta">${esc([rng ? when(v) : v.ora, v.luogo].filter(Boolean).join(', '))}${started ? ' (in corso)' : ''}</div>${tags(v)}${v.desc ? `<p class="desc">${esc(v.desc)}</p>` : ''}${v.cont ? `<p class="cont">${esc(v.cont)}</p>` : ''}${deadline(v)}${links(v, i)}</div></article>`;
   }
   $('list').innerHTML = html || `<p class="empty">${V.length ? 'Nessun evento in programma' + (par ? ' per ' + esc(par) : '') + (tipi.size ? ' di questo tipo' : '') + '. Prova a togliere un filtro.' : 'Nessun evento in programma.'}</p>`;
@@ -260,7 +261,7 @@ document.addEventListener('click', e => {
 });
 
 function load(d){
-  V = (d.voci || []).map(v => ({...v, par: Array.isArray(v.par) ? v.par : []}));
+  V = (d.voci || []).map(v => ({...v, par: Array.isArray(v.par) ? v.par : [], gr: Array.isArray(v.gr) ? v.gr : []}));
   if (d.agg) $('upd').textContent = 'Aggiornata il ' + fmt(D(d.agg), {day: 'numeric', month: 'long', year: 'numeric'}) + '.';
   render();
 }
