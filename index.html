@@ -89,6 +89,27 @@ footer{color:var(--mute);font-size:14px;padding-block:24px 40px;border-top:1px s
 #instNo{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
 .inst svg{display:inline;width:18px;height:18px;vertical-align:-3px;fill:none;stroke:#fff;stroke-width:2}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;z-index:5}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.tabs a{font:700 16px var(--font);color:#fff;text-decoration:none;padding:9px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.45);min-height:44px;display:inline-flex;align-items:center}
+.tabs a:hover{background:rgba(255,255,255,.12)}
+.tabs a[aria-current=page]{background:#fff;color:var(--band);border-color:#fff}
+.mhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin:28px 0 4px}
+.mhead h2{margin:0}
+.mhead p{margin:0;color:var(--mute);font-size:15px}
+.mday{display:grid;grid-template-columns:60px minmax(0,1fr);gap:4px 16px;padding:18px 0;border-top:1px solid var(--line)}
+.mday .times{grid-column:2}
+.mday.today{background:color-mix(in srgb,var(--acc) 6%,var(--bg));border-top:2px solid var(--acc);margin-inline:-12px;padding-inline:12px;border-radius:0 0 10px 10px}
+.mday.today .day b{color:var(--acc)}
+.oggi{display:inline-block;font:700 13px var(--font);background:var(--acc);color:var(--bg);border-radius:4px;padding:1px 8px;margin-bottom:4px}
+.cel .t{font:700 18px/1.3 var(--font)}
+.cel .n{color:var(--mute);font-size:15px}
+.times{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.times li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;align-items:baseline}
+.times .h{font:700 17px var(--font);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lp{font:500 13px var(--font);color:var(--gold-ink);background:var(--gold);border-radius:4px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.vh{font:700 14px var(--font);color:var(--acc);margin-top:6px}
+.none2{color:var(--mute);font-size:15px;margin-top:6px}
+@media(min-width:860px){.mday{grid-template-columns:60px minmax(0,340px) minmax(0,1fr);gap:0 32px}.mday .times{grid-column:3;margin-top:2px}}
 @media(max-width:760px){header>svg{opacity:.3}}
 @media(max-width:600px){.month{padding-left:0}.ev{grid-template-columns:48px minmax(0,1fr);gap:4px 12px}.day b{font-size:28px}.day.range b{font-size:20px}.fc .t{font-size:21px}}
 </style>
@@ -96,10 +117,11 @@ footer{color:var(--mute);font-size:14px;padding-block:24px 40px;border-top:1px s
 <body>
 <header class="pad"><svg aria-hidden="true" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMid slice" id="board"></svg>
 <div class="wrap"><span id="season"></span><h1>Bacheca parrocchiale<span>Gassino, Castiglione, Castagneto, San Raffaele, Rivalba</span></h1><p>Eventi, avvisi e iscrizioni delle nostre comunità.</p>
+<nav class="tabs" aria-label="Sezioni"><a href="#" id="tEv">Eventi e avvisi</a><a href="#messe" id="tMe">Orari delle Messe</a></nav>
 <div class="inst" id="inst" hidden><p id="instTxt">Installa la <b>Bacheca</b> sul telefono: la trovi tra le app, con la sua icona.</p><button type="button" id="instBtn">Installa l'app</button><button type="button" id="instNo">Non ora</button></div></div></header>
 
 <main>
-<div class="pad"><div class="wrap">
+<div class="pad" id="vEvTop"><div class="wrap">
 <section id="featBox" aria-labelledby="hf" hidden><h2 id="hf" style="margin-top:28px;margin-bottom:-12px">In evidenza</h2><div class="feat" id="feat"></div></section>
 <section class="avv" id="avvBox" aria-labelledby="ha" hidden><h2 id="ha">Avvisi</h2><ul id="avvisi"></ul></section>
 </div></div>
@@ -109,9 +131,10 @@ footer{color:var(--mute);font-size:14px;padding-block:24px 40px;border-top:1px s
 <div class="row" id="tipi" role="group" aria-label="Tipo"></div>
 </div></div>
 
-<div class="pad"><div class="wrap" id="list"><p class="empty">Caricamento…</p></div></div>
+<div class="pad" id="vEv"><div class="wrap" id="list"><p class="empty">Caricamento…</p></div></div>
+<div class="pad" id="vMe" hidden><div class="wrap"><div class="mhead"><h2>Orari delle Messe</h2><p id="mrange"></p></div><div id="mlist"><p class="empty">Caricamento…</p></div></div></div>
 </main>
-<footer class="pad"><div class="wrap"><span id="upd"></span> Gli eventi passati spariscono da soli. Per averla come app: dal browser scegli «Aggiungi alla schermata Home».</div></footer>
+<footer class="pad"><div class="wrap"><span id="upd"></span><span id="fEv"> Gli eventi passati spariscono da soli.</span><span id="fMe" hidden> Gli orari possono cambiare: in caso di dubbio fa fede l'avviso in chiesa.</span> Per averla come app: dal browser scegli «Aggiungi alla schermata Home».</div></footer>
 <div id="toast" hidden></div>
 <script>
 {
@@ -228,6 +251,35 @@ function render(){
   $('list').innerHTML = html || `<p class="empty">${V.length ? 'Nessun evento in programma' + (par ? ' per ' + esc(par) : '') + (tipi.size ? ' di questo tipo' : '') + '. Prova a togliere un filtro.' : 'Nessun evento in programma.'}</p>`;
 }
 
+let M = null;
+const hnum = h => { const [a, b] = String(h).split('.').map(Number); return a * 60 + (b || 0); };
+const place = x => x.luogo.toLowerCase().includes(x.par.toLowerCase()) ? x.luogo : x.par + ', ' + x.luogo;
+function renderMesse(){
+  if (!M) return;
+  const gg = (M.giorni || []).filter(g => D(g.d) >= TODAY).sort((a, b) => D(a.d) - D(b.d));
+  const all = (M.giorni || []).map(g => D(g.d)).sort((a, b) => a - b);
+  $('mrange').textContent = all.length ? 'Settimana dal ' + fmt(all[0], {day: 'numeric', month: 'long'}) + ' al ' + fmt(all[all.length - 1], {day: 'numeric', month: 'long'}) + (par ? ', ' + par : '') : '';
+  if (!gg.length) { $('mlist').innerHTML = '<p class="empty">Gli orari della prossima settimana non sono ancora stati pubblicati.</p>'; return; }
+  $('mlist').innerHTML = gg.map(g => {
+    const d = D(g.d), today = d.getTime() === TODAY.getTime();
+    const ms = (g.messe || []).filter(x => !par || x.par === par).sort((a, b) => (a.vig - b.vig) || hnum(a.h) - hnum(b.h));
+    const row = x => `<li><span class="h">${esc(x.h)}</span><span>${esc(place(x))}${x.nota ? `<span class="lp">${esc(x.nota)}</span>` : ''}</span></li>`;
+    const day = ms.filter(x => !x.vig), vig = ms.filter(x => x.vig);
+    const list = ms.length ? `<ul class="times">${day.map(row).join('')}${vig.length ? `<li class="vh" style="display:block">Messe vigiliari (festive)</li>${vig.map(row).join('')}` : ''}</ul>` : `<div class="times none2">Nessuna celebrazione${par ? ' a ' + esc(par) : ''} in questo giorno.</div>`;
+    return `<article class="mday${today ? ' today' : ''}"><div class="day"><b>${d.getDate()}</b><small>${esc(fmt(d, {weekday: 'short'}))}</small></div><div class="cel">${today ? '<span class="oggi">Oggi</span>' : ''}<div class="t">${esc(g.nome)}</div>${g.nota ? `<div class="n">${esc(g.nota)}</div>` : ''}</div>${list}</article>`;
+  }).join('');
+}
+
+function view(){
+  const me = location.hash === '#messe';
+  $('vEvTop').hidden = $('vEv').hidden = me; $('vMe').hidden = !me;
+  $('tipi').hidden = me; $('fEv').hidden = me; $('fMe').hidden = !me;
+  $('tEv').removeAttribute('aria-current'); $('tMe').removeAttribute('aria-current');
+  (me ? $('tMe') : $('tEv')).setAttribute('aria-current', 'page');
+  document.title = me ? 'Orari delle Messe – Bacheca parrocchiale' : 'Bacheca parrocchiale';
+}
+window.addEventListener('hashchange', () => { view(); scrollTo({top: 0}); });
+
 function chips(){
   $('pars').innerHTML = ['', ...PARS].map(p => `<button class="f" data-p="${esc(p)}" aria-pressed="${p === par}">${p || 'Tutte le parrocchie'}</button>`).join('');
   $('tipi').innerHTML = TIPI.map(t => `<button class="f k" data-t="${esc(t)}" aria-pressed="${tipi.has(t)}">${t === 'Iscrizione' ? 'Iscrizioni' : t === 'Celebrazione' ? 'Celebrazioni' : t === 'Incontro' ? 'Incontri' : 'Eventi'}</button>`).join('');
@@ -254,8 +306,8 @@ async function share(v){
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.p !== undefined) { par = b.dataset.p; try { localStorage.setItem('par', par); } catch (x) {} chips(); render(); }
-  else if (b.dataset.t) { tipi.has(b.dataset.t) ? tipi.delete(b.dataset.t) : tipi.add(b.dataset.t); chips(); render(); }
+  if (b.dataset.p !== undefined) { par = b.dataset.p; try { localStorage.setItem('par', par); } catch (x) {} chips(); render(); renderMesse(); }
+  else if (b.dataset.t) { tipi.has(b.dataset.t) ? tipi.delete(b.dataset.t) : tipi.add(b.dataset.t); chips(); render(); renderMesse(); }
   else if (b.dataset.ics) { try { ics(V[+b.dataset.ics]); } catch (x) { toast('Non riesco a creare l\'evento per il calendario.'); } }
   else if (b.dataset.share) share(V[+b.dataset.share]);
 });
@@ -266,7 +318,9 @@ function load(d){
   render();
 }
 
-season(); board(); chips();
+season(); board(); chips(); view();
+try { const c = JSON.parse(localStorage.getItem('messe') || 'null'); if (c) { M = c; renderMesse(); } } catch (e) {}
+fetch('messe.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { M = d; renderMesse(); try { localStorage.setItem('messe', JSON.stringify(d)); } catch (e) {} }).catch(() => { if (!M) $('mlist').innerHTML = '<p class="empty">Non riesco a caricare gli orari. Controlla la connessione e riapri.</p>'; });
 try { const c = JSON.parse(localStorage.getItem('bacheca') || 'null'); if (c) load(c); } catch (e) {}
 fetch('bacheca.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
   load(d); try { localStorage.setItem('bacheca', JSON.stringify(d)); } catch (e) {}
